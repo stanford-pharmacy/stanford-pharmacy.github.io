@@ -561,17 +561,17 @@ const OfflineQR = (() => {
           if (inv) test[r][c] ^= 1;
         }
       }
-      // Write format info (ECC M = 00)
+      // Write format info (ECC M = 00) — Copy 1 (col 8 vertical + row 8 horizontal) & Copy 2
       let d = (0 << 3) | m, rem = d << 10;
       for (let i = 14; i >= 10; i--) if ((rem >> i) & 1) rem ^= (0x537 << (i - 10));
       const fmt = ((d << 10) | rem) ^ 0x5412;
-      for (let i = 0; i <= 5; i++) test[8][i] = (fmt >> i) & 1;
-      test[8][7] = (fmt >> 6) & 1;
+      for (let i = 0; i <= 5; i++) test[i][8] = (fmt >> i) & 1;
+      test[7][8] = (fmt >> 6) & 1;
       test[8][8] = (fmt >> 7) & 1;
-      test[7][8] = (fmt >> 8) & 1;
-      for (let i = 9; i < 15; i++) test[14 - i][8] = (fmt >> i) & 1;
-      for (let i = 0; i < 8; i++) test[size - 1 - i][8] = (fmt >> i) & 1;
-      for (let i = 8; i < 15; i++) test[8][size - 15 + i] = (fmt >> i) & 1;
+      test[8][7] = (fmt >> 8) & 1;
+      for (let i = 9; i < 15; i++) test[8][14 - i] = (fmt >> i) & 1;
+      for (let i = 0; i < 8; i++) test[8][size - 1 - i] = (fmt >> i) & 1;
+      for (let i = 8; i < 15; i++) test[size - 15 + i][8] = (fmt >> i) & 1;
 
       // Penalty N1 + N3 + N4
       let penalty = 0, dark = 0;
@@ -597,7 +597,7 @@ const OfflineQR = (() => {
       if (penalty < bestPenalty) { bestPenalty = penalty; bestMask = m; bestMat = test; }
     }
 
-    const margin = 2;
+    const margin = 4;
     const dim = size + margin * 2;
     let paths = '';
     for (let r = 0; r < size; r++) {
@@ -613,7 +613,7 @@ const OfflineQR = (() => {
 
 function resetStandeeUrl() {
   if (location.protocol.startsWith('http') && !location.hostname.includes('localhost') && location.hostname !== '127.0.0.1') {
-    document.getElementById('urlInput').value = new URL('index.html', location.href).href;
+    document.getElementById('urlInput').value = new URL('./', location.href).href;
   } else {
     document.getElementById('urlInput').value = 'https://stanford-pharmacy.github.io/';
   }
@@ -635,7 +635,7 @@ function renderQR() {
 
 async function loadMetaForStandee() {
   if (location.protocol.startsWith('http') && !location.hostname.includes('localhost') && location.hostname !== '127.0.0.1') {
-    document.getElementById('urlInput').value = new URL('index.html', location.href).href;
+    document.getElementById('urlInput').value = new URL('./', location.href).href;
   }
   let d = null;
   try {
